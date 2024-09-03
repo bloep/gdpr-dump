@@ -14,6 +14,16 @@ class Cache implements ConverterInterface
     private ConverterInterface $converter;
     private string $cacheKey;
 
+    public static function setCacheData(array $cacheData): void
+    {
+        self::$values = $cacheData;
+    }
+
+    public static function getCacheData(): array
+    {
+        return self::$values;
+    }
+
     /**
      * @inheritdoc
      */

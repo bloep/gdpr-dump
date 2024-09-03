@@ -47,6 +47,8 @@ class DumperConfig
         'skip_tz_utc' => false,
     ];
 
+    private ?string $cacheFile = null;
+
     /**
      * @var string[]
      */
@@ -87,6 +89,8 @@ class DumperConfig
         $this->prepareFakerSettings($config);
         $this->prepareFilterPropagationSettings($config);
         $this->prepareTableSettings($config);
+
+        $this->cacheFile = $config->get('cache_file');
     }
 
     /**
@@ -190,6 +194,11 @@ class DumperConfig
     public function getTablesToSort(): array
     {
         return $this->tablesToSort;
+    }
+
+    public function getCacheFile(): ?string
+    {
+        return $this->cacheFile;
     }
 
     /**

@@ -9,6 +9,7 @@ use RuntimeException;
 use Smile\GdprDump\Converter\ConditionBuilder;
 use Smile\GdprDump\Converter\ConverterBuilder;
 use Smile\GdprDump\Converter\ConverterInterface;
+use Smile\GdprDump\Converter\Proxy\Cache;
 use Smile\GdprDump\Dumper\Config\DumperConfig;
 use Smile\GdprDump\Dumper\Event\DumpEvent;
 
@@ -37,6 +38,7 @@ class DataConverterListener
      */
     public function __invoke(DumpEvent $event): void
     {
+        $this->loadFromCache($event->getConfig());
         $this->buildConverters($event->getConfig());
 
         $this->context = $event->getContext();
@@ -105,5 +107,20 @@ class DataConverterListener
                 $this->skipConditions[$tableName] = $this->conditionBuilder->build($skipCondition);
             }
         }
+    }
+
+    private function loadFromCache(DumperConfig $config): void
+    {
+        $cacheFile = $config->getCacheFile();
+        if ($cacheFile === null || $cacheFile === '' || !is_file($cacheFile)) {
+            return;
+        }
+
+        $cacheData = require $cacheFile;
+        if (!is_array($cacheData)) {
+            return;
+        }
+
+        Cache::setCacheData($cacheData);
     }
 }

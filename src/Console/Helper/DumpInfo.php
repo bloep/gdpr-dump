@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Smile\GdprDump\Console\Helper;
 
+use Smile\GdprDump\Converter\Proxy\Cache;
 use Smile\GdprDump\Database\Metadata\MetadataInterface;
 use Smile\GdprDump\Dumper\Config\DumperConfig;
 use Smile\GdprDump\Dumper\Event\DumpEvent;
@@ -84,7 +85,7 @@ class DumpInfo
      */
     private function getDumpFinishedListener(): callable
     {
-        return function (): void {
+        return function (DumpFinishedEvent $event): void {
             if ($this->lastTableInfo) {
                 // Display information of the last table that was dumped
                 $this->updateProgressBarMessage($this->lastTableInfo);
@@ -92,6 +93,8 @@ class DumpInfo
 
             $this->progressBar->finish();
             $this->output->writeln('');
+
+            $this->storeCacheFile($event->getConfig());
         };
     }
 
@@ -179,5 +182,21 @@ class DumpInfo
         $formatted = number_format($rowCount, 0, '.', ' ');
 
         return $rowCount > 1 ? $formatted . ' rows' : $formatted . ' row';
+    }
+
+    private function storeCacheFile(DumperConfig $getConfig): void
+    {
+        $cacheFile = $getConfig->getCacheFile();
+        if ($cacheFile === null) {
+            return;
+        }
+
+        $this->displaySection('Cache file written');
+        $this->displaySectionItem('File', $cacheFile);
+
+        $cacheData = Cache::getCacheData();
+
+        $content = '<?php' . PHP_EOL . PHP_EOL . 'return ' . var_export($cacheData, true) . ';';
+        file_put_contents($cacheFile, $content);
     }
 }
