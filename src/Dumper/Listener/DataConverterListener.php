@@ -112,11 +112,20 @@ class DataConverterListener
     private function loadFromCache(DumperConfig $config): void
     {
         $cacheFile = $config->getCacheFile();
-        if ($cacheFile === null || $cacheFile === '' || !is_file($cacheFile)) {
+        if ($cacheFile === null || $cacheFile === '') {
             return;
         }
 
-        $cacheData = require $cacheFile;
+        $cacheFilePath = $cacheFile;
+        if (!str_starts_with($cacheFile, '/')) {
+            $cacheFilePath = getcwd() . '/' . $cacheFile;
+        }
+
+        if (!is_file($cacheFilePath)) {
+            return;
+        }
+
+        $cacheData = require $cacheFilePath;
         if (!is_array($cacheData)) {
             return;
         }
